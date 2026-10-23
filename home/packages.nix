@@ -20,18 +20,12 @@ in
     bat
     betterdisplay
     codex
-    coreutils
     curl
     eza
     fastfetch
     fd
-    findutils
     ffmpeg
-    gawk
     git
-    gnugrep
-    gnused
-    gnutar
     jq
     keycastr
     kitty
