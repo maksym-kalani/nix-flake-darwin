@@ -43,11 +43,11 @@
     "nix-flake": {
       "flake": false,
       "locked": {
-        "lastModified": 1792751694,
-        "narHash": "sha256-iDh76zYeftnfVepsfEaL3495St8xZRON9NxLEJizqI4=",
+        "lastModified": 1793224784,
+        "narHash": "sha256-o84PcDRIKQGWwLvSVL9wzNlt6vbpEQRUe5auR+VC39w=",
         "owner": "maksym-kalani",
         "repo": "nix-flake",
-        "rev": "d28cb312bb961c48e0a934ee820bfe3daa119a21",
+        "rev": "f7edf1626dbdddb8a0e8b440fefb58eb78dd8cc8",
         "type": "github"
       },
       "original": {

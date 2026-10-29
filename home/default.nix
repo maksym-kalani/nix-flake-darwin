@@ -7,6 +7,7 @@
     ./aerospace
     ./sketchybar
     "${nix-flake}/home/features/pi-coding-agent"
+    "${nix-flake}/home/features/ssh"
   ];
 
   features.piCodingAgent.enable = true;
