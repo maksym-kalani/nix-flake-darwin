@@ -81,7 +81,6 @@ in
     claude-code
     bat
     betterdisplay
-    codex
     curl
     eza
     fastfetch
@@ -101,7 +100,6 @@ in
     nixHelpers
     hermes-browser
     hermes-browser-app
-    opencode
     openssh
     pnpm
     ripgrep
