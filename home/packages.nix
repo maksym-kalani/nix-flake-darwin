@@ -72,10 +72,8 @@ let
 in
 {
   home.packages = with pkgs; [
-    aerospace
     element-desktop
     gh
-    jankyborders
     jellyfin-desktop
     obsidian
     spotify

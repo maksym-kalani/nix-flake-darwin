@@ -37,15 +37,20 @@ tests/
 - Oh My Posh uses `home/oh-my-posh/probua.minimal.omp.json` directly from the Nix
   store. This is an unchanged copy of `~/probua.minimal.omp.json`. It replaces the
   equivalent settings that were inline in the Zsh module.
-- AeroSpace uses `home/aerospace/aerospace.toml`, an unchanged copy of the current
-  `~/.aerospace.toml`. Home Manager declares that home file. The existing login
-  startup, borders command, key bindings, gaps, and SketchyBar hooks stay
-  in the TOML file. No Home Manager launch agent or reload hook is added.
+- AeroSpace uses `home/aerospace/aerospace.toml`, also linked as `~/.aerospace.toml`.
+  Home Manager's launchd agent passes the store config explicitly, avoiding a
+  fallback to the bundled defaults at login. Key bindings, gaps, and SketchyBar
+  workspace events remain in the TOML file.
+- Borders uses `services.jankyborders` in `home/aerospace/default.nix`, preserving
+  the purple active border, dark inactive border, and 5px width.
 - SketchyBar uses the current Lua config under `home/sketchybar/config/`. See its
   [README](home/sketchybar/config/README.md) for helper, font, and permission details.
 
-AeroSpace stays in `home/packages.nix`. Its TOML file is managed directly because
-this pinned Home Manager's AeroSpace settings module changes login startup.
+Home Manager's launchd agents start and supervise AeroSpace, SketchyBar, and
+Borders independently in the GUI session. Each waits for the Nix store to mount.
+AeroSpace's native `start-at-login` and its app-starting hooks are disabled to
+avoid duplicate instances. Logs are in `/tmp/aerospace{,.err}.log`,
+`~/Library/Logs/sketchybar/`, and `~/Library/Logs/borders/`.
 
 Edit the copies in this flake for future changes. Builds no longer read the
 original theme or AeroSpace file from the home directory.
@@ -60,8 +65,9 @@ nix build .#homeConfigurations.maksym.activationPackage --no-link --no-write-loc
 nix build '.#darwinConfigurations.FunBook.system' --no-link --no-write-lock-file
 ```
 
-The tests parse the declarative JSON/TOML sources and load SketchyBar with a fake
-API. They do not start apps, run live commands, or change permissions.
+The tests parse the declarative JSON/TOML sources, check the generated login
+agents and border settings, and load SketchyBar with a fake API. They do not
+start apps, run live commands, or change permissions.
 
 ## Update and activate
 
@@ -83,3 +89,21 @@ declared packages, and uninstalls every formula, cask, and tap not declared in
 `darwin/homebrew.nix` (app data in `~/Library` is kept).
 
 Home Manager renames existing files that are in the way to `*.hm-backup`.
+
+### One-time handoff to launchd
+
+When applying the login-agent change for the first time, run `rebuild` without
+updating inputs. Then hand over the currently running processes:
+
+```sh
+# Reload first to unregister AeroSpace's old native login item.
+aerospace reload-config --no-gui && {
+  pkill -x AeroSpace
+  pkill -x sketchybar
+  pkill -x borders
+}
+```
+
+The new launchd agents restart all three. Windows and terminal sessions stay
+open. Check `launchctl list | grep org.nix-community.home` for their PIDs.
+If macOS asks, allow the new background items in System Settings.

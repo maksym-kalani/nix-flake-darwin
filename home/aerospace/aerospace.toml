@@ -1,12 +1,17 @@
+config-version = 2
+# Version 1 inferred these workspaces from the number-key bindings.
+persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+
 default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 #on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 automatically-unhide-macos-hidden-apps = false
-after-startup-command = ['exec-and-forget sketchybar', 'exec-and-forget borders style=round order=above width=0.5	hidpi=on active_color=0xff800080 inactive_color=0xff282c34 background_color=0xff21252b width=5.0']
+# Home Manager's launchd agents start AeroSpace, SketchyBar, and Borders.
+after-startup-command = []
 exec-on-workspace-change = ['/bin/bash', '-c',
   'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE'
 ]
-start-at-login = true
+start-at-login = false
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
 accordion-padding = 30

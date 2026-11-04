@@ -54,7 +54,9 @@
         app-configs = pkgs.runCommand "app-configs-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
           python ${./tests/app-configs.py} \
             ${self.homeConfigurations.${username}.config.programs.oh-my-posh.configFile} \
-            ${self.homeConfigurations.${username}.config.home.file.".aerospace.toml".source}
+            ${self.homeConfigurations.${username}.config.home.file.".aerospace.toml".source} \
+            ${self.homeConfigurations.${username}.activationPackage}/LaunchAgents \
+            ${self.homeConfigurations.${username}.config.xdg.configFile."borders/bordersrc".source}
           touch "$out"
         '';
       };

@@ -53,10 +53,11 @@ directory remains in use until a later Home Manager activation. Home Manager
 will report conflicts with its files; do not force an overwrite. Back up the live
 config before switching.
 
-The AeroSpace config in `../../aerospace/aerospace.toml` starts SketchyBar and sends
-workspace change events. The AeroSpace module manages that file without changing
-its settings. This module does not enable a second SketchyBar launch agent. After
-activation, AeroSpace must use the Nix `sketchybar` wrapper from the user profile.
+Home Manager's launchd agent starts and supervises the Nix SketchyBar wrapper,
+independently of AeroSpace. It waits for the Nix store to mount at login. The
+AeroSpace config in `../../aerospace/aerospace.toml` only sends workspace change
+events; it no longer starts a second SketchyBar instance. Service logs are under
+`~/Library/Logs/sketchybar/`.
 
 The new `menus` helper can need Accessibility permission. Spotify controls can
 need Automation permission. Permission prompts must be handled after activation.

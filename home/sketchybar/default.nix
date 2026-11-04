@@ -104,7 +104,6 @@ in
       jq
     ];
 
-    # AeroSpace already starts SketchyBar. Do not start a second instance.
-    service.enable = false;
+    service.enable = true;
   };
 }
