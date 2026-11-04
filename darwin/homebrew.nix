@@ -35,6 +35,7 @@
       "shriram-ethiraj/grayslate/grayslate"
       "sf-symbols"
       "telegram"
+      "ungoogled-chromium"
       "zen"
     ];
   };
