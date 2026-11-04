@@ -2,7 +2,13 @@ local colors = require("colors").sections.spaces
 local icons = require "icons"
 local icon_map = require "helpers.icon_map"
 
-sbar.exec("aerospace list-workspaces --all", function(spaces)
+local function add_spaces(spaces)
+  if not spaces:match("%S") then
+    -- launchd can start SketchyBar before AeroSpace is ready.
+    sbar.exec("sleep 1; aerospace list-workspaces --all 2>/dev/null", add_spaces)
+    return
+  end
+
   for space_name in spaces:gmatch "[^\r\n]+" do
     local space = sbar.add("item", "space." .. space_name, {
       icon = {
@@ -106,7 +112,15 @@ sbar.exec("aerospace list-workspaces --all", function(spaces)
       end)
     end)
   end
-end)
+
+  sbar.exec("aerospace list-workspaces --focused", function(focused)
+    sbar.trigger("aerospace_workspace_change", {
+      FOCUSED_WORKSPACE = focused:match("[^\r\n]+"),
+    })
+  end)
+end
+
+sbar.exec("aerospace list-workspaces --all 2>/dev/null", add_spaces)
 
 local spaces_indicator = sbar.add("item", {
   icon = {

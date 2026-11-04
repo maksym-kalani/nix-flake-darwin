@@ -54,8 +54,10 @@ will report conflicts with its files; do not force an overwrite. Back up the liv
 config before switching.
 
 Home Manager's launchd agent starts and supervises the Nix SketchyBar wrapper,
-independently of AeroSpace. It waits for the Nix store to mount at login. The
-AeroSpace config in `../../aerospace/aerospace.toml` only sends workspace change
+independently of AeroSpace. It waits for the Nix store to mount at login and
+restarts when this config changes during activation. Workspace initialization
+retries asynchronously until AeroSpace responds, so login order does not matter.
+The AeroSpace config in `../../aerospace/aerospace.toml` only sends workspace change
 events; it no longer starts a second SketchyBar instance. Service logs are under
 `~/Library/Logs/sketchybar/`.
 

@@ -1,6 +1,8 @@
 -- Load the config with a fake SketchyBar API. Never send commands to the live bar.
 local items = {}
 local scripts = {}
+local workspace_attempts = 0
+local pending_retries = {}
 local bar
 local config_started = false
 local config_finished = false
@@ -15,6 +17,9 @@ function sbar.add(kind, name, properties, bracket_properties)
     properties = properties or (type(name) == "table" and name) or {}
     counter = counter + 1
     name = kind .. ".test." .. counter
+  end
+  if name == "space.A" then
+    assert(properties.label.font == "sketchybar-app-font-bg:Regular:12.0")
   end
   local item = { properties = properties or {}, subscriptions = {} }
   function item:set(values)
@@ -36,13 +41,31 @@ end
 function sbar.exec(command, callback)
   scripts[#scripts + 1] = command
   if callback then
-    if command == "aerospace list-workspaces --all" then
-      callback("A\nB\n")
+    if command == "aerospace list-workspaces --all 2>/dev/null"
+        or command == "sleep 1; aerospace list-workspaces --all 2>/dev/null" then
+      local function complete_query()
+        workspace_attempts = workspace_attempts + 1
+        callback(workspace_attempts < 3 and "" or "A\nB\n")
+      end
+      if command:match("^sleep 1;") then
+        pending_retries[#pending_retries + 1] = complete_query
+      else
+        complete_query()
+      end
+    elseif command == "aerospace list-workspaces --focused" then
+      callback("A\n")
     elseif command:match("aerospace list%-windows") then
       callback("Safari\nZed\n")
     else
       error("Unexpected command in config test: " .. command)
     end
+  end
+end
+
+function sbar.trigger(event, env)
+  for _, item in pairs(items) do
+    local callback = item.subscriptions[event]
+    if callback then callback(env) end
   end
 end
 
@@ -60,9 +83,18 @@ require "helpers"
 require "init"
 
 assert(config_started and config_finished and event_loop_started)
+assert(workspace_attempts == 1 and not items["space.A"])
+assert(items["widgets.battery"], "AeroSpace readiness must not block the rest of the bar")
+assert(#pending_retries == 1)
+table.remove(pending_retries, 1)()
+assert(not items["space.A"] and #pending_retries == 1, "Keep retrying while AeroSpace is unavailable")
+table.remove(pending_retries, 1)()
+assert(workspace_attempts == 3 and #pending_retries == 0, "Stop retrying after workspaces are loaded")
+assert(items["space.A"].properties.icon.highlight, "Initialize the active workspace without a workspace change")
+assert(not items["space.B"].properties.icon.highlight)
+assert(items["space.A"].properties.label:match(":safari:"), "Initialize app icons at startup")
 assert(bar.height == 40 and bar.margin == 12 and bar.corner_radius == 12)
 assert(items["space.A"] and items["space.B"])
-assert(items["space.A"].properties.label.font == "sketchybar-app-font-bg:Regular:12.0")
 assert(items["space.A"].properties.click_script == "aerospace workspace A")
 assert(items["menu.1"].properties.click_script == "$CONFIG_DIR/helpers/menus/bin/menus -s 1")
 assert(items["menu.padding"].properties.background.drawing == false)

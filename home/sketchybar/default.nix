@@ -88,6 +88,8 @@ in
     pkgs.sketchybar-app-font
   ];
 
+  launchd.agents.sketchybar.restartTriggers = [ configuration ];
+
   programs.sketchybar = {
     enable = true;
     configType = "lua";
