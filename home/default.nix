@@ -10,6 +10,7 @@
     "${nix-flake}/home/features/ssh"
   ];
 
+  features.ssh.enable = true;
   features.piCodingAgent.enable = true;
   # pi installs its `npm:` packages at runtime.
   programs.pi-coding-agent.extraPackages = [ pkgs.nodejs ];
